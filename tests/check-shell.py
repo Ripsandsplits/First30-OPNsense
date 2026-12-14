@@ -52,6 +52,24 @@ SSH_CLIENT='192.0.2.10 555 22'
   p=subprocess.run(['sh'],input=setup+code,capture_output=True,text=True)
   assert p.returncode==0,(p.stdout,p.stderr,code)
   return p.stdout
+ # Simulate FreeBSD stat for the two metadata checks on a Linux host.
+ snapshot='20261213-150000-00001234'
+ recovery_setup="""mkdir -p "$VAULT/recovery"
+stat() {
+    if [ "$2" = "%u:%Lp" ]; then echo 0:700; else echo 0:600:1; fi
+}
+ask() { ANS=$pick; }
+"""
+ for ext in ['tgz','json']:
+  target=td/'vault'/'recovery'/(snapshot+'.'+ext)
+  target.parent.mkdir(exist_ok=True,parents=True)
+  target.write_text('fixture')
+  out=shell(recovery_setup+f'pick=1;recovery_source original {ext} && echo "CHOSEN $recovered_source"\n')
+  ok('CHOSEN '+str(target) in out,'selected recovered '+ext+' file is used')
+  out=shell(recovery_setup+f'pick=0;recovery_source original {ext} && echo "CHOSEN $recovered_source"\n')
+  ok('CHOSEN original' in out,'original '+ext+' selection retained')
+  shell(recovery_setup+f'pick=999; if recovery_source original {ext}; then exit 1;fi\n')
+  ok(True,'invalid '+ext+' selection cancels')
  shell('do_note "rotated one user"\n');ok('rotated one user' in (td/'vault/notes.txt').read_text(),'team note persisted')
  shell('do_nets 192.0.2.0/24 2001:db8::/64\n');ok((td/'vault/ournets.txt').read_text().strip()=='192.0.2.0/24 2001:db8::/64','network settings persisted')
  shell('do_protect 192.0.2.20\n');ok('192.0.2.20' in (td/'vault/protect.txt').read_text(),'protected address persisted')

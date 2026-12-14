@@ -1,6 +1,6 @@
 # First30 for OPNsense usage guide
 
-Version **1.1.0** was prepared on December 11, 2026. For the new menus, see [Select local users and SSH keys](#select-local-users-and-ssh-keys).
+Version **1.2.0** adds [backup encryption and recovery](RECOVERY.md) in menu 32. Menus 30 and 31 still handle [local users and SSH keys](#select-local-users-and-ssh-keys).
 
 ## What changed from the pfSense version
 
@@ -21,7 +21,7 @@ The original menu numbers, command names, and hunt order are retained. OPNsense-
 
 The native configuration lock and saved-file fingerprints catch several concurrent-edit cases. They do not make a complete menu session, native regeneration, and GUI writers one atomic transaction. Have one operator use the toolkit while teammates pause GUI/configuration edits.
 
-**322 workstation checks passed.** Live OPNsense operations were simulated. Complete the VM procedure in `VALIDATION.md` before using this release on a firewall.
+**375 workstation checks passed.** Live OPNsense operations were simulated. Complete the VM procedure in `VALIDATION.md` before using this release on a firewall.
 
 ## Install and check the copy
 
@@ -133,11 +133,12 @@ Run `sh /root/first30-opnsense.sh` for the menu. Use a real interactive terminal
 | 24 | `decoy PATH [login\|admin]` | Create another prompted fake-credential decoy |
 | 25 | `lock-svc NAME` | Assess confinement; does not install a service sandbox |
 | 26 | `scrub` | Prompted removal of matching leaked-password history lines |
-| 27 | `fw-restore` | Ask before restoring the most recent toolkit firewall snapshot |
+| 27 | `fw-restore` | Select a recovered firewall snapshot or use the newest original |
 | 28 | `report` | Produce an incident/reporting summary |
 | 29 | `user [NAME]` | List managed identities or inspect/change one selected account |
 | 30 | `users` | List local accounts and select one or more to disable or re-enable |
 | 31 | `keys` | Select individual SSH key entries by owner and fingerprint |
+| 32 | Interactive only | Encrypt, verify, decrypt or restore a full configuration |
 
 Other commands: `help`, `preflight`, `recon`, `backup`, `kit [again]`, `protect IP...`, `unprotect IP...`, `reminders`, `sos`, `why "error"`, `scout`, `learn MODE`, `undo-quiet`, `undo-ssh`, `undo-harden`, and `undo-lock-svc NAME`.
 
@@ -288,6 +289,10 @@ Use **System > Access > Users** for password changes; this script does not rotat
 
 ## Backups and recovery
 
+[Menu 32](RECOVERY.md) encrypts a current XML export or an existing XML, firewall JSON or ordinary tar archive. Option 3 in the submenu checks the selection without installing it. Option 4 decrypts to a private file. Option 5 replaces the saved XML after a preview, typed confirmation and a safety backup. Reboot separately from the console after checking the result. Previous backups remain in plaintext.
+
+After decrypting an archive or firewall JSON, select it by number in menu 19 or 27. Enter keeps the original default source. The same source prompt can appear with `restore` and `fw-restore` when recovered copies are present.
+
 ```sh
 sh /root/first30-opnsense.sh backup
 sh /root/first30-opnsense.sh fw-restore
@@ -296,9 +301,9 @@ sh /root/first30-opnsense.sh restore /usr/local/www/example-file
 
 The backup mode creates a native configuration recovery copy, an archive of selected existing paths, a firewall JSON snapshot with PF text references, and a separate kit of selected executable/module files. Check the archive's `.err` file, tar status, skipped paths, free disk space, and SHA-256. Live archives are not VM snapshots and can capture files at different moments.
 
-`fw-restore` chooses the newest toolkit firewall JSON and asks before restoring legacy filter/NAT/aliases plus `OPNsense/Firewall`. This includes current firewall model settings. It preserves users/system and other model subtrees, but interfaces/VPN/other dependencies may have changed since the snapshot: verify the complete resulting topology. pfSense or unknown snapshot schemas are rejected.
+By default `fw-restore` chooses the newest toolkit firewall JSON and asks before restoring legacy filter/NAT/aliases plus `OPNsense/Firewall`. This includes current firewall model settings. It preserves users/system and other model subtrees, but interfaces/VPN/other dependencies may have changed since the snapshot: verify the complete resulting topology. pfSense or unknown snapshot schemas are rejected.
 
-Generic `restore PATH` uses the oldest ordinary archive for this host, checks its checksum, previews changed/missing backup files, and preserves the current path as evidence before copying. New files are left in place. It refuses linked paths and protected account/configuration/generated state; use native configuration recovery for those.
+By default `restore PATH` uses the oldest ordinary archive for this host, checks its checksum, previews changed/missing backup files, and preserves the current path as evidence before copying. New files are left in place. It refuses linked paths and protected account/configuration/generated state; use native configuration recovery for those.
 
 Before filter/account changes, protected XML recovery copies are saved in the vault. A failed filter load attempts rollback when the saved configuration is still the toolkit's own write. If another writer changed configuration, rollback is skipped to preserve that edit. A rollback can also fail: console review is then necessary.
 
@@ -325,6 +330,7 @@ The optional `ad` mode is retained for the original workflow. It requires suitab
 | `baseline_HOST.txt` | Original inventory; keep its seal off-box |
 | `snapshot_*`, `recon_*`, `hunt_*`, `info_*` | Inventory and investigation reports/errors |
 | `config_*.xml` | Native configuration recovery copies, containing secrets |
+| `recovery/` | Encrypted files, explicit plaintext recoveries and a recovery journal |
 | `backup_*.tgz`, `.sha256`, `.err` | Ordinary archives, checksums, and errors |
 | `firewall_*.json`, `.pf.txt`, `.nat.txt` | Toolkit firewall snapshots/references |
 | `quarantine/` | Preserved evidence and collection metadata |

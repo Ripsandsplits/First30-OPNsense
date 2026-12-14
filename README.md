@@ -1,4 +1,6 @@
-# First30 for OPNsense 1.1.0
+# First30 for OPNsense 1.2.0
+
+Open **menu 32** for [encrypted backups and configuration recovery](RECOVERY.md). Use **1** in that submenu to create an encrypted copy, then **3** to verify it. Existing plaintext backups remain in place.
 
 Use **30** to disable or re-enable local accounts and **31** to manage individual SSH keys. Both menus show numbered rows, preview the whole selection and wait for confirmation. All 29 earlier menu choices keep their original numbers.
 
@@ -36,8 +38,9 @@ Only the four new access-change commands preview by default. Other commands reta
 | --- | --- |
 | `first30-opnsense.sh` | Self-contained script for the firewall |
 | [Usage guide](first30-opnsense-usage.md) | Setup, menu reference, access controls and recovery |
+| [Menu 32 recovery guide](RECOVERY.md) | Encrypt, verify, decrypt and restore configurations, archives and firewall snapshots |
 | [Validation guide](VALIDATION.md) | Test boundaries and a practice VM checklist |
-| [Test results](TEST-RESULTS.txt) | Output from 322 workstation checks |
+| [Test results](TEST-RESULTS.txt) | Output from 375 workstation checks |
 | [Sources and notices](UPSTREAM-NOTICES.md) | OPNsense references and fixture provenance |
 | `manifest.json` and `SHA256SUMS` | Release information and file checksums |
 | `tests/` | Workstation-only tests and upstream fixtures |

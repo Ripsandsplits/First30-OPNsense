@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Drive the real shell menu on a pseudo-terminal with the privileged adapter stubbed."""
 import os
+import fcntl
 import pty
 import subprocess
 import tempfile
@@ -40,6 +41,7 @@ opn_native() {
     for item in "$@"; do printf ' <%s>' "$item"; done
     printf '\n'
     case "$1" in
+        recovery) return 0 ;;
         users|keys) [ "$FAIL" != list ]; return ;;
         keys-disable|keys-enable|users-disable|users-enable)
             case "$*" in
@@ -52,6 +54,9 @@ opn_native() {
 user_stop_processes() { exit 97; }
 do_menu
 '''
+    def controlling_terminal():
+        os.setsid()
+        fcntl.ioctl(0,termios.TIOCSCTTY,0)
     def menu(lines,fail=''):
         master,slave=pty.openpty()
         try:
@@ -60,12 +65,14 @@ do_menu
             termios.tcsetattr(slave,termios.TCSANOW,attrs)
             os.write(master,('\n'.join(lines)+'\n').encode())
             r=subprocess.run(['sh','-c',setup],stdin=slave,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                             cwd=folder,text=True,timeout=8,env={'PATH':'/usr/bin:/bin','FAIL':fail})
+                             cwd=folder,preexec_fn=controlling_terminal,text=True,timeout=8,env={'PATH':'/usr/bin:/bin','FAIL':fail})
             assert r.returncode==0 and not r.stderr,(r.returncode,r.stdout,r.stderr)
             return r.stdout
         finally:
             os.close(slave)
             os.close(master)
+    out=menu(['32','','q'])
+    check('32  Encrypt' in out and 'CALL <recovery>' in out.splitlines(),'recovery submenu route')
     out=menu(['30','3','0','31','3','0','q'])
     check('30  Local users' in out and '31  SSH keys' in out,'visible numbered menu choices')
     check('CALL <users> <--menu>' in out and 'CALL <keys> <--menu>' in out and 'PREVIEW' not in out.splitlines(),'lists return without a change prompt')

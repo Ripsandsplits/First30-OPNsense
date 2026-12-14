@@ -1,10 +1,12 @@
-First30 for OPNsense 1.1.0
-Workstation results for December 11, 2026 (America/Los_Angeles)
+First30 for OPNsense 1.2.0
+Workstation results for December 13, 2026 (America/Los_Angeles)
 
-322 checks passed across four suites. No live firewall was changed.
-System commands, credential database, locks, plugin hooks and FreeBSD behavior
-were simulated. The access suite exercised OPNsense XML conversion and account
-routines in a virtual filesystem. See VALIDATION.md for VM acceptance steps.
+375 checks passed across five suites. Host operations, the native restore
+writer, privileged terminal operations and live FreeBSD behavior were
+simulated. The recovery tests use real PHP OpenSSL and independent Node
+decryption at production cost. Repeated negative fixtures reduce the work
+factor for speed. The access suite exercised OPNsense XML and user routines.
+See VALIDATION.md and RECOVERY.md for the VM acceptance steps.
 
 PASS POSIX shell syntax
 PASS every original named command mode retained (44)
@@ -105,6 +107,12 @@ PASS non-OPNsense guard and exit status: user
 PASS help works without OPNsense
 PASS error explainer uses OPNsense tools
 PASS terminal-control output is sanitized
+PASS selected recovered tgz file is used
+PASS original tgz selection retained
+PASS invalid tgz selection cancels
+PASS selected recovered json file is used
+PASS original json selection retained
+PASS invalid json selection cancels
 PASS team note persisted
 PASS network settings persisted
 PASS protected address persisted
@@ -127,7 +135,8 @@ PASS failed native service inventory fails the snapshot
 PASS process termination refuses UID drift and system users
 PASS GUI-only user does not trigger process termination
 PASS only the exact selected UID is passed to pkill
-121 shell/static checks passed; native OS mutations were mocked.
+127 shell/static checks passed; native OS mutations were mocked.
+
 PASS users platform check
 PASS keys platform check
 PASS users-disable platform check
@@ -135,6 +144,7 @@ PASS users-enable platform check
 PASS keys-disable platform check
 PASS keys-enable platform check
 PASS menu and CLI help
+PASS recovery submenu route
 PASS visible numbered menu choices
 PASS lists return without a change prompt
 PASS users disable binds the same snapshot and literal rows to list, preview and apply
@@ -157,7 +167,8 @@ PASS failed apply reports recovery guidance
 PASS shell passes the row selection as a single literal argument
 PASS unknown menu choice does not select a tool
 PASS no interactive row selection from a pipe
-29 shell access-menu checks passed on a simulated terminal.
+30 shell access-menu checks passed on a simulated terminal.
+
 PASS numeric address/prefix accepted: 192.0.2.1
 PASS numeric address/prefix accepted: 192.0.2.77/24
 PASS numeric address/prefix accepted: 2001:db8::123/64
@@ -170,24 +181,11 @@ PASS malformed address rejected: 192.0.2.1/2/3
 PASS network host bits normalized
 PASS IPv6 containment and family isolation
 PASS OPNsense native capability check: {
-    "platform": "OPNsense",
-    "php": "8.3.36",
-    "config": "/conf/config.xml",
-    "native_config_lock": "available",
-    "kit_version": "1.1.0",
-    "access_menus": "30 users, 31 SSH keys",
-    "filter_sync_signature": "verbose=false, load_aliases=true",
-    "service_entries": 4,
-    "scope": "standalone OPNsense; validate this release on a clone"
-}
-
 PASS native comma-separated effective privilege/group inventory
 PASS account report omits password hashes and key contents
 PASS OPNsense disabled=0 is active, not a presence-based disabled flag
 PASS GUI-only managed account can be selected without an OS login
-PASS persistent native OPNsense block: Recovery config: /vault/config_before_filter_20261212-071302_9dbb93db.xml
-SAVED block 203.0.113.70/32
-
+PASS persistent native OPNsense block
 PASS all-interface OPNsense floating block flags
 PASS created rules have independent UUID attributes
 PASS actual upstream renderer emits valid broad logged/quick rules; active labels need no descriptions
@@ -210,9 +208,7 @@ PASS OPNsense firewall snapshot created
 PASS firewall restore includes current MVC Firewall and legacy sections
 PASS firewall restore preserves users/system and unrelated models
 PASS pfSense/unknown snapshot schema refused
-PASS managed disable saves OPNsense BooleanField and regenerates only selected OS account: Recovery config: /vault/config_before_user_20261212-071302_c0655bb6.xml
-Saved OPNsense account change: ops (disable). Verify System > Access > Users and a NEW authentication attempt.
-
+PASS managed disable saves OPNsense BooleanField and regenerates only selected OS account
 PASS single-account change preserves OS-only accounts, root and password material
 PASS enable removes disabled policy flag
 PASS deprivilege removes only target UID from CSV group members and normalizes native group input
@@ -232,6 +228,7 @@ PASS opaque native key selects exact service instance
 PASS native resolver mismatch refuses a potentially wrong instance
 PASS nocheck service status is explicitly qualified
 58 native adapter assertions passed. OPNsense host APIs/OS actions were simulated; upstream rule rendering and auth review routines were exercised.
+
 PASS unmodified embedded PHP syntax on 8.3.36
 PASS reference fingerprint agrees with OpenSSH ssh-keygen
 PASS read-only numbered account inventory includes shell and GUI identities
@@ -348,6 +345,58 @@ PASS empty list is explicit
 PASS empty interactive list returns to submenu without prompting for rows
 114 access checks passed. Host actions were simulated with upstream XML and account routines in PHP 8.3.36.
 
-Additional cross-version runs (excluded from 322)
-114 access checks passed. Host actions were simulated with upstream XML and account routines in PHP 8.4.27.
-114 access checks passed. Host actions were simulated with upstream XML and account routines in PHP 8.5.12.
+PASS production PBKDF2 and AES-GCM format verified by Node crypto
+PASS visible menu and back
+PASS empty list
+PASS mismatched confirmation
+PASS short passphrase rejected
+PASS rejected encryption publishes nothing
+PASS no plaintext or passphrase in encrypted output
+PASS private file and directory modes
+PASS wrong passphrase rejected
+PASS failed decryption cleaned up
+PASS invalid selection refused
+PASS redacted verification leaves no plaintext
+PASS tamper rejected at byte 0
+PASS tamper rejected at byte 244
+PASS tamper rejected at byte 260
+PASS trailing data rejected
+PASS truncated tag rejected
+PASS decryption cancellation
+PASS exact private decryption
+PASS verification independent of live XML
+PASS private recovery when live XML is invalid
+PASS fresh salt and nonce
+PASS invalid XML rejected 0
+PASS invalid XML rejected 1
+PASS invalid XML rejected 2
+PASS invalid XML rejected 3
+PASS invalid XML rejected 4
+PASS untyped confirmation cancels
+PASS guard admin
+PASS guard ha
+PASS guard version
+PASS guard interfaces
+PASS stale preview rejected
+PASS confirmed restore replaces only the saved configuration
+PASS verified pre-restore safety backup
+PASS encrypt existing backup and preserve source
+PASS native write failure stops restore
+PASS private stage cleanup
+PASS symbolic link refused
+PASS unsafe file permissions refused
+PASS journal excludes secrets
+PASS multi-block archive round trip
+PASS archive block reordering rejected
+PASS late authentication failure
+PASS late failure leaves no recovered archive
+PASS unrecognized JSON refused
+46 recovery checks passed on simulated opnsense.
+
+
+Additional runs excluded from the total
+PHP 8.4  114 access checks passed. Host actions were simulated with upstream XML and account routines in PHP 8.4.27.
+PHP 8.5  114 access checks passed. Host actions were simulated with upstream XML and account routines in PHP 8.5.12.
+PHP 8.3  46 recovery checks passed on simulated opnsense.
+PHP 8.4  46 recovery checks passed on simulated opnsense.
+PHP 8.5  46 recovery checks passed on simulated opnsense.

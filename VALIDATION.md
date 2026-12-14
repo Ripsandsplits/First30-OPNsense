@@ -1,17 +1,18 @@
 # Validation and VM acceptance
 
-First30 for OPNsense 1.1.0 was prepared on December 11, 2026.
+First30 for OPNsense 1.2.0 was prepared on December 13, 2026.
 
 ## What was verified
 
-The package was checked on a Linux workstation with POSIX `sh`, Python 3, Node.js 24.24.0, and PHP 8.3.36 running through `@php-wasm/node` / `@php-wasm/universal` 3.1.64. **322 checks passed.** No operational firewall was changed. The 114 access checks also passed on PHP 8.4.27 and 8.5.12. Those reruns are excluded from the total.
+The package was checked on a Linux workstation with POSIX `sh`, Python 3, Node.js 24.24.0, and PHP 8.3.36 running through `@php-wasm/node` / `@php-wasm/universal` 3.1.64. **375 checks passed.** No operational firewall was changed. The 114 access checks also passed on PHP 8.4.27 and 8.5.12. The 46 recovery checks passed on PHP 8.3, 8.4 and 8.5. Reruns are excluded from the total.
 
 | Check group | Result | Boundary |
 | --- | --- | --- |
-| Shell/static and mocked command checks | 121 passed | Shell syntax; original modes/menu/order; platform refusal; notes/protection; block guards; snapshot failure; exact-UID process targeting |
-| Access menus | 29 passed | Both submenus, row arguments, refusal, cancellation, confirmations and failure handling on a pseudo-terminal |
+| Shell/static and mocked command checks | 127 passed | Shell syntax; original modes/menu/order; platform refusal; notes/protection; block guards; snapshot failure; exact-UID process targeting |
+| Menu routing | 30 passed | Three submenus, row arguments, refusal, cancellation, confirmations and failure handling on a pseudo-terminal |
 | Access adapter | 114 passed | Upstream XML round trips, native key formatting, lock decisions, GUI-only users, duplicate keys, drift, backups and interrupted changes |
 | Embedded PHP adapter checks | 58 passed | Real PHP executes the delivered adapter in a virtual filesystem with simulated native configuration/OS/service APIs |
+| Encryption and recovery | 46 passed | Real PHP OpenSSL, independent Node decryption, simulated terminal prompts and native restore, private copies and multi-block archives |
 | Pinned upstream rule rendering | Exercised by native checks | Actual OPNsense `Util`, `Rule`, and `FilterRule` code renders created rules and supplies native labels |
 | Pinned upstream auth review | Exercised by native checks | Actual index, lookup, group-membership and privilege-review functions handle CSV members/privileges |
 | Live OPNsense integration | **Not performed** | No OPNsense/FreeBSD VM or physical appliance was available for this build |
@@ -30,6 +31,8 @@ npm ci --ignore-scripts
 npm test
 PHP_TEST_VERSION=8.4 node check-access.mjs
 PHP_TEST_VERSION=8.5 node check-access.mjs
+PHP_TEST_VERSION=8.3 node check-recovery.mjs
+PHP_TEST_VERSION=8.4 node check-recovery.mjs
 ```
 
 If a dependency lock file is unavailable, use `npm install --ignore-scripts` instead of `npm ci`. Dependencies are for the workstation tests only; do not install Node.js, npm, Python, or test fixtures on the OPNsense firewall. The native tests use a virtual filesystem and never connect to a firewall.
@@ -92,3 +95,7 @@ Do not create a deliberately broken configuration or inject a runtime failure in
 - Selected-account regeneration can fail after saved configuration changes. Inspect and reconcile through native controls before proceeding; do not assume an account operation rolled back.
 - SSH restriction is runtime-only. Native management configuration can regenerate its file. Make persistent access policy through supported settings after testing.
 - Audit/atime hints and MITRE labels do not establish compromise. Keep original logs and evaluate against known-good configuration and actual service behavior.
+
+## Acceptance test for menu 32
+
+Follow the [full recovery exercise](RECOVERY.md#practice-on-a-disposable-clone) on a disposable clone. Test terminal echo after cancellation. For the other backup types, make a standard backup containing a disposable test file. Encrypt and decrypt its archive and firewall JSON. Check the recovered source selector in menus 19 and 27. Confirm that cancelling leaves the file and policy unchanged. Verify any actual reload from an independent client.
